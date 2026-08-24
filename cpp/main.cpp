@@ -61,6 +61,33 @@ class Compare {
 
 
 
+string encode(Node<char>* root, char c, string str = "") {
+    if (!root->left && !root->right) {
+        if (root->data == c) {
+            return str;
+        }
+        else {
+            return "";
+        }
+    }
+    string res = "" ;
+    if (root->left)
+        res = encode(root->left, c, str + "1");
+
+    if (res != "") {
+        return res;
+    }
+
+    if (root->right)
+        res = encode(root->right, c, str + "0");
+
+    if (res != "") {
+        return res;
+    }
+
+    return res;
+}
+
 int main(int argc,char* argv[]) {
     string input = "" ;
 
@@ -101,7 +128,7 @@ int main(int argc,char* argv[]) {
 
     // building the huffman tree
 
-    // saving the priority_queue for later
+    // saving the priority_queue for later 
     temp = pq;
 
     Node<char>* root = nullptr;
@@ -110,9 +137,7 @@ int main(int argc,char* argv[]) {
         temp.pop();
         auto item2 = temp.top();
         temp.pop();
-        cout << item1->frequency << "  " << item2->frequency << endl;
         root = new Node<char>(item1->frequency + item2->frequency);
-        cout << root->frequency << endl;
         root->left = item1;
         root->right = item2;
 
@@ -121,8 +146,21 @@ int main(int argc,char* argv[]) {
 
     temp.pop();
 
-    root->print();
-    cout << "\n" << root->frequency << "\n";
+    // root->print();
+
+
+    int totalBits = 0;
+    for (auto &item: frequencies) {
+        totalBits += (item.second * 8);
+    }
+    cout << "Before Total Bits: " << totalBits << endl;
+
+    totalBits = 0;
+    for (auto &item: frequencies) {
+        int bitSize = encode(root, item.first).size();
+        totalBits += (bitSize * item.second);
+    }
+    cout << "After Total Bits: " << totalBits << endl;
 
     Node<char>::freeMemory(root);
 
